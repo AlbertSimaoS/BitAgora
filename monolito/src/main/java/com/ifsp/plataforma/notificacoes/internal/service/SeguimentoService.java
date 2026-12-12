@@ -34,10 +34,7 @@ public class SeguimentoService {
     }
 
     public void deixarDeSeguir(Long usuarioId, Long topicoId) {
-        Set<Long> topicosSeguidos = seguidosPorUsuario.get(usuarioId);
-        if (topicosSeguidos != null) {
-            topicosSeguidos.remove(topicoId);
-        }
+        seguidosPorUsuario.getOrDefault(usuarioId, Set.of()).remove(topicoId);
     }
 
     public List<TopicoResumoDto> feed(Long usuarioId) {

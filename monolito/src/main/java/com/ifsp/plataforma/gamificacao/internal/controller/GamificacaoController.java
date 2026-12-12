@@ -1,11 +1,6 @@
 package com.ifsp.plataforma.gamificacao.internal.controller;
 
 import com.ifsp.plataforma.gamificacao.internal.service.GamificacaoService;
-import com.ifsp.plataforma.gamificacao.internal.dto.EventoForumRequest;
-import com.ifsp.plataforma.gamificacao.internal.dto.PontuacaoForumDto;
-import com.ifsp.plataforma.seguranca.UsuarioAutenticado;
-import jakarta.validation.Valid;
-import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.*;
@@ -22,20 +17,9 @@ public class GamificacaoController {
         this.service = service;
     }
 
-    @GetMapping("/status")
-    public Map<String, Object> status() {
-        return Map.of("modulo", "gamificacao", "tipo", "dummy", "integracaoForum", "ativa");
-    }
-
     @GetMapping("/usuarios/{usuarioId}/pontos")
-    public Map<String, Object> pontos(@PathVariable Long usuarioId, Principal principal) {
-        UsuarioAutenticado.exigirProprioUsuario(usuarioId, principal);
+    public Map<String, Object> pontos(@PathVariable Long usuarioId) {
         return service.calcularPontuacao(usuarioId);
-    }
-
-    @PostMapping("/eventos-forum")
-    public PontuacaoForumDto registrarEventoForum(@Valid @RequestBody EventoForumRequest request, Principal principal) {
-        return service.registrarEvento(request, UsuarioAutenticado.exigirId(principal));
     }
 
     @GetMapping("/ranking")
@@ -46,8 +30,7 @@ public class GamificacaoController {
     }
 
     @GetMapping("/usuarios/{usuarioId}/insignias")
-    public List<Map<String, Object>> insignias(@PathVariable Long usuarioId, Principal principal) {
-        UsuarioAutenticado.exigirProprioUsuario(usuarioId, principal);
+    public List<Map<String, Object>> insignias(@PathVariable Long usuarioId) {
         return List.of(Map.of("codigo", "PRIMEIRA_RESPOSTA", "descricao", "Respondeu pela primeira vez"));
     }
 }

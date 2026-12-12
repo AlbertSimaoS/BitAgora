@@ -40,7 +40,7 @@ public class Resposta {
 
     public void aceitar() { this.aceita = true; }
     public void desmarcarAceita() { this.aceita = false; }
-    public void ajustarVotos(int delta) { this.votos += delta; }
+    public void votar(boolean positivo) { this.votos += positivo ? 1 : -1; }
 
     public Long getId() { return id; }
     public Long getTopicoId() { return topicoId; }

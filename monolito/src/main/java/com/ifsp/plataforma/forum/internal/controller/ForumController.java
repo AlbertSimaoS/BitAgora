@@ -2,9 +2,7 @@ package com.ifsp.plataforma.forum.internal.controller;
 
 import com.ifsp.plataforma.forum.internal.dto.ForumDtos.*;
 import com.ifsp.plataforma.forum.internal.service.ForumServiceImpl;
-import com.ifsp.plataforma.seguranca.UsuarioAutenticado;
 import jakarta.validation.Valid;
-import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,21 +18,14 @@ public class ForumController {
         this.service = service;
     }
 
-    @GetMapping("/status")
-    public java.util.Map<String, String> status() {
-        return java.util.Map.of("modulo", "forum", "status", "implementado");
-    }
-
     @PostMapping("/topicos")
-    public ResponseEntity<TopicoResponse> criarTopico(@Valid @RequestBody CriarTopicoRequest req, Principal principal) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.criarTopico(req, UsuarioAutenticado.exigirId(principal)));
+    public ResponseEntity<TopicoResponse> criarTopico(@Valid @RequestBody CriarTopicoRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criarTopico(req));
     }
 
     @GetMapping("/topicos")
-    public List<TopicoResponse> listarTopicos(@RequestParam(required = false) String categoria,
-                                              @RequestParam(required = false) Long autorId) {
-        return service.listarTopicos(categoria, autorId);
+    public List<TopicoResponse> listarTopicos(@RequestParam(required = false) String categoria) {
+        return service.listarTopicos(categoria);
     }
 
     @GetMapping("/topicos/{id}")
@@ -43,27 +34,24 @@ public class ForumController {
     }
 
     @PutMapping("/topicos/{id}")
-    public TopicoResponse atualizarTopico(@PathVariable Long id, @Valid @RequestBody AtualizarTopicoRequest req,
-                                          Principal principal) {
-        return service.atualizarTopico(id, req, UsuarioAutenticado.exigirId(principal));
+    public TopicoResponse atualizarTopico(@PathVariable Long id, @Valid @RequestBody AtualizarTopicoRequest req) {
+        return service.atualizarTopico(id, req);
     }
 
     @DeleteMapping("/topicos/{id}")
-    public ResponseEntity<Void> excluirTopico(@PathVariable Long id, Principal principal) {
-        service.excluirTopico(id, UsuarioAutenticado.exigirId(principal));
+    public ResponseEntity<Void> excluirTopico(@PathVariable Long id, @RequestParam Long autorId) {
+        service.excluirTopico(id, autorId);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/topicos/{id}/fechar")
-    public TopicoResponse fecharTopico(@PathVariable Long id, Principal principal) {
-        return service.fecharTopico(id, UsuarioAutenticado.exigirId(principal));
+    public TopicoResponse fecharTopico(@PathVariable Long id, @Valid @RequestBody FecharTopicoRequest req) {
+        return service.fecharTopico(id, req.autorId());
     }
 
     @PostMapping("/topicos/{id}/respostas")
-    public ResponseEntity<RespostaResponse> responder(@PathVariable Long id, @Valid @RequestBody CriarRespostaRequest req,
-                                                      Principal principal) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.responder(id, req, UsuarioAutenticado.exigirId(principal)));
+    public ResponseEntity<RespostaResponse> responder(@PathVariable Long id, @Valid @RequestBody CriarRespostaRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.responder(id, req));
     }
 
     @GetMapping("/topicos/{id}/respostas")
@@ -72,12 +60,13 @@ public class ForumController {
     }
 
     @PatchMapping("/topicos/{id}/respostas/{respostaId}/aceitar")
-    public RespostaResponse aceitarResposta(@PathVariable Long id, @PathVariable Long respostaId, Principal principal) {
-        return service.aceitarResposta(id, respostaId, UsuarioAutenticado.exigirId(principal));
+    public RespostaResponse aceitarResposta(@PathVariable Long id, @PathVariable Long respostaId,
+                                            @Valid @RequestBody AceitarRespostaRequest req) {
+        return service.aceitarResposta(id, respostaId, req.autorId());
     }
 
     @PostMapping("/respostas/{respostaId}/votos")
-    public RespostaResponse votar(@PathVariable Long respostaId, @Valid @RequestBody VotoRequest req, Principal principal) {
-        return service.votar(respostaId, UsuarioAutenticado.exigirId(principal), req);
+    public RespostaResponse votar(@PathVariable Long respostaId, @Valid @RequestBody VotoRequest req) {
+        return service.votar(respostaId, req);
     }
 }

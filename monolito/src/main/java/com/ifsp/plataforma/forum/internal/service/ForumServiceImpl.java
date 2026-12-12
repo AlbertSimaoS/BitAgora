@@ -5,12 +5,10 @@ import com.ifsp.plataforma.forum.api.ForumFacade;
 import com.ifsp.plataforma.forum.api.TopicoResumoDto;
 import com.ifsp.plataforma.forum.internal.domain.Resposta;
 import com.ifsp.plataforma.forum.internal.domain.Topico;
-import com.ifsp.plataforma.forum.internal.domain.Voto;
 import com.ifsp.plataforma.forum.internal.dto.ForumDtos.*;
 import com.ifsp.plataforma.forum.internal.exception.ForumExceptions.*;
 import com.ifsp.plataforma.forum.internal.repository.RespostaRepository;
 import com.ifsp.plataforma.forum.internal.repository.TopicoRepository;
-import com.ifsp.plataforma.forum.internal.repository.VotoRepository;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -24,28 +22,22 @@ public class ForumServiceImpl implements ForumFacade {
 
     private final TopicoRepository topicoRepository;
     private final RespostaRepository respostaRepository;
-    private final VotoRepository votoRepository;
 
-    public ForumServiceImpl(TopicoRepository topicoRepository, RespostaRepository respostaRepository,
-                            VotoRepository votoRepository) {
+    public ForumServiceImpl(TopicoRepository topicoRepository, RespostaRepository respostaRepository) {
         this.topicoRepository = topicoRepository;
         this.respostaRepository = respostaRepository;
-        this.votoRepository = votoRepository;
     }
 
-    public TopicoResponse criarTopico(CriarTopicoRequest req, Long autorId) {
-        Topico t = topicoRepository.save(new Topico(req.titulo().trim(), req.conteudo(), autorId, req.categoria()));
+    public TopicoResponse criarTopico(CriarTopicoRequest req) {
+        Topico t = topicoRepository.save(new Topico(req.titulo().trim(), req.conteudo(), req.autorId(), req.categoria()));
         return toResponse(t);
     }
 
     @Transactional(readOnly = true)
-    public List<TopicoResponse> listarTopicos(String categoria, Long autorId) {
-        boolean filtrarCategoria = categoria != null && !categoria.isBlank();
-        List<Topico> topicos = filtrarCategoria
-                ? (autorId == null ? topicoRepository.findByCategoriaIgnoreCaseOrderByCriadoEmDesc(categoria)
-                : topicoRepository.findByAutorIdAndCategoriaIgnoreCaseOrderByCriadoEmDesc(autorId, categoria))
-                : (autorId == null ? topicoRepository.findAllByOrderByCriadoEmDesc()
-                : topicoRepository.findByAutorIdOrderByCriadoEmDesc(autorId));
+    public List<TopicoResponse> listarTopicos(String categoria) {
+        List<Topico> topicos = (categoria == null || categoria.isBlank())
+                ? topicoRepository.findAllByOrderByCriadoEmDesc()
+                : topicoRepository.findByCategoriaIgnoreCaseOrderByCriadoEmDesc(categoria);
         return topicos.stream().map(this::toResponse).toList();
     }
 
@@ -54,9 +46,9 @@ public class ForumServiceImpl implements ForumFacade {
         return toResponse(getTopico(id));
     }
 
-    public TopicoResponse atualizarTopico(Long id, AtualizarTopicoRequest req, Long autorId) {
+    public TopicoResponse atualizarTopico(Long id, AtualizarTopicoRequest req) {
         Topico t = getTopico(id);
-        exigirAutor(t, autorId);
+        exigirAutor(t, req.autorId());
         if (!t.isAberto()) {
             throw new RegraNegocioException("Topico fechado nao pode ser editado");
         }
@@ -67,9 +59,6 @@ public class ForumServiceImpl implements ForumFacade {
     public void excluirTopico(Long id, Long autorId) {
         Topico t = getTopico(id);
         exigirAutor(t, autorId);
-        List<Long> respostaIds = respostaRepository.findByTopicoIdOrderByCriadoEmAsc(id).stream()
-                .map(Resposta::getId).toList();
-        if (!respostaIds.isEmpty()) votoRepository.deleteByRespostaIdIn(respostaIds);
         respostaRepository.deleteByTopicoId(id);
         topicoRepository.delete(t);
     }
@@ -84,12 +73,12 @@ public class ForumServiceImpl implements ForumFacade {
         return toResponse(t);
     }
 
-    public RespostaResponse responder(Long topicoId, CriarRespostaRequest req, Long autorId) {
+    public RespostaResponse responder(Long topicoId, CriarRespostaRequest req) {
         Topico t = getTopico(topicoId);
         if (!t.isAberto()) {
             throw new RegraNegocioException("Nao e possivel responder um topico fechado");
         }
-        Resposta r = respostaRepository.save(new Resposta(topicoId, autorId, req.conteudo()));
+        Resposta r = respostaRepository.save(new Resposta(topicoId, req.autorId(), req.conteudo()));
         return toResponse(r);
     }
 
@@ -112,21 +101,13 @@ public class ForumServiceImpl implements ForumFacade {
         return toResponse(r);
     }
 
-    public RespostaResponse votar(Long respostaId, Long usuarioId, VotoRequest req) {
+    public RespostaResponse votar(Long respostaId, VotoRequest req) {
         Resposta r = getResposta(respostaId);
-        if (r.getAutorId().equals(usuarioId)) {
+        if (r.getAutorId().equals(req.usuarioId())) {
             throw new RegraNegocioException("Usuario nao pode votar na propria resposta");
         }
-        Voto voto = votoRepository.findByRespostaIdAndUsuarioId(respostaId, usuarioId).orElse(null);
-        if (voto == null) {
-            votoRepository.save(new Voto(respostaId, usuarioId, req.positivo()));
-            r.ajustarVotos(req.positivo() ? 1 : -1);
-        } else if (voto.isPositivo() != req.positivo()) {
-            int delta = req.positivo() ? 2 : -2;
-            voto.alterar(req.positivo());
-            r.ajustarVotos(delta);
-        }
-        return toResponse(respostaRepository.save(r));
+        r.votar(req.positivo());
+        return toResponse(r);
     }
 
     @Override
