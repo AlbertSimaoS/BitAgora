@@ -87,7 +87,7 @@ Regras de negócio do Fórum: só o autor edita, fecha, exclui ou aceita respost
 - [x] Entidades sem relacionamento JPA com tabelas de outros módulos (referências só por ID: `autorId`, `topicoId`)
 - [x] Tabelas próprias com prefixo `forum_`
 - [x] Teste de integração do fluxo (`FluxoForumIntegracaoTest`)
-- [ ] Teste de arquitetura (ArchUnit/Spring Modulith) proibindo importar `forum.internal` fora do Fórum
+- [x] Teste de arquitetura (ArchUnit, `ArquiteturaTest`) proibindo importar `forum.internal` fora do Fórum
 
 **Criação do microsserviço `forum-service`**
 - [ ] Novo projeto Spring Boot com banco próprio (database per service)
