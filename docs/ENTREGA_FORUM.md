@@ -90,8 +90,8 @@ Regras de negócio do Fórum: só o autor edita, fecha, exclui ou aceita respost
 - [x] Teste de arquitetura (ArchUnit, `ArquiteturaTest`) proibindo importar `forum.internal` fora do Fórum
 
 **Criação do microsserviço `forum-service`**
-- [ ] Novo projeto Spring Boot com banco próprio (database per service)
-- [ ] Mover `forum.internal` (controller, service, repository, domain, dto, exception) sem alterar a lógica
+- [x] Novo projeto Spring Boot com banco próprio (database per service) → `forum-service/`, porta 8081, H2 `forumdb`
+- [x] Mover `forum.internal` (controller, service, repository, domain, dto, exception) sem alterar a lógica (cópia idêntica; a remoção do monólito fica para a etapa Strangler)
 - [ ] Publicar o contrato REST (OpenAPI) e versionar (`/api/v1/forum/...`)
 - [ ] Endpoints internos para os métodos da fachada: `GET /topicos/{id}/resumo`, `GET /topicos/{id}/participantes`, `GET /usuarios/{id}/contribuicoes`
 - [ ] Migrar os dados de `forum_topico` e `forum_resposta` (Flyway)
