@@ -1,6 +1,7 @@
 package com.ifsp.plataforma;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.ifsp.plataforma.forum.api.ForumFacade;
 import com.ifsp.plataforma.forum.internal.dto.ForumDtos.*;
@@ -13,12 +14,12 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- * Valida o fluxo de extracao: Notificacao e Gamificacao chamando o Forum pela ForumFacade.
- */
+/** Valida os consumidores de Fórum através da fachada pública e as regras de serviço. */
 @SpringBootTest
+@Transactional
 class FluxoForumIntegracaoTest {
 
     @Autowired ForumServiceImpl forum;
@@ -28,26 +29,32 @@ class FluxoForumIntegracaoTest {
 
     @Test
     void fluxoCompleto() {
-        TopicoResponse t = forum.criarTopico(new CriarTopicoRequest("Dijkstra", "Duvida", 1L, "grafos"));
-        RespostaResponse r = forum.responder(t.id(), new CriarRespostaRequest(2L, "Use heap"));
-        forum.votar(r.id(), new VotoRequest(1L, true));
+        TopicoResponse t = forum.criarTopico(new CriarTopicoRequest("Dijkstra", "Duvida", "grafos"), 1L);
+        RespostaResponse r = forum.responder(t.id(), new CriarRespostaRequest("Use heap"), 2L);
+        forum.votar(r.id(), 3L, new VotoRequest(true));
+        forum.votar(r.id(), 3L, new VotoRequest(true));
         forum.aceitarResposta(t.id(), r.id(), 1L);
 
-        // Notificacao -> Forum
-        Map<String, Object> s = seguimento.seguir(3L, t.id());
+        Map<String, Object> s = seguimento.seguir(4L, t.id());
         assertThat(s).containsKey("seguindo");
-        assertThat(seguimento.feed(3L)).hasSize(1);
+        assertThat(seguimento.feed(4L)).hasSize(1);
         assertThat((List<Object>) seguimento.notificarParticipantes(t.id(), null).get("destinatarios"))
                 .containsExactly(1L, 2L);
-        org.junit.jupiter.api.Assertions.assertThrows(ResponseStatusException.class,
-                () -> seguimento.seguir(3L, 999L));
+        assertThrows(ResponseStatusException.class, () -> seguimento.seguir(4L, 999L));
 
-        // Gamificacao -> Forum: 1 resposta (2) + aceita (15) + 1 voto (1) = 18
+        // 1 resposta (2) + resposta aceita (15) + um voto recebido (1) = 18.
         assertThat(gamificacao.calcularPontuacao(2L).get("pontos")).isEqualTo(18L);
+        assertThat(r.id()).isNotNull();
 
-        // regra: nao votar na propria resposta
-        org.junit.jupiter.api.Assertions.assertThrows(RegraNegocioException.class,
-                () -> forum.votar(r.id(), new VotoRequest(2L, true)));
+        assertThrows(RegraNegocioException.class, () -> forum.votar(r.id(), 2L, new VotoRequest(true)));
+        forum.votar(r.id(), 3L, new VotoRequest(false));
+        assertThat(forum.buscarTopico(t.id()).totalRespostas()).isEqualTo(1L);
+        assertThat(gamificacao.calcularPontuacao(2L).get("pontos")).isEqualTo(16L);
         assertThat(forumFacade.buscarResumoTopico(t.id())).isPresent();
+
+        seguimento.deixarDeSeguir(5L, t.id());
+        seguimento.deixarDeSeguir(5L, t.id());
+        seguimento.deixarDeSeguir(4L, t.id());
+        assertThat(seguimento.feed(4L)).isEmpty();
     }
 }

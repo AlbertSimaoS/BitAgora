@@ -16,18 +16,13 @@ public final class ForumDtos {
     public record CriarTopicoRequest(
             @NotBlank @Size(max = 150) String titulo,
             @NotBlank @Size(max = 5000) String conteudo,
-            @NotNull Long autorId,
             @Size(max = 60) String categoria) {
     }
 
     public record AtualizarTopicoRequest(
             @NotBlank @Size(max = 150) String titulo,
             @NotBlank @Size(max = 5000) String conteudo,
-            @NotNull Long autorId,
             @Size(max = 60) String categoria) {
-    }
-
-    public record FecharTopicoRequest(@NotNull Long autorId) {
     }
 
     public record TopicoResponse(
@@ -36,14 +31,10 @@ public final class ForumDtos {
     }
 
     public record CriarRespostaRequest(
-            @NotNull Long autorId,
             @NotBlank @Size(max = 5000) String conteudo) {
     }
 
-    public record AceitarRespostaRequest(@NotNull Long autorId) {
-    }
-
-    public record VotoRequest(@NotNull Long usuarioId, @NotNull Boolean positivo) {
+    public record VotoRequest(@NotNull Boolean positivo) {
     }
 
     public record RespostaResponse(
