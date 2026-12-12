@@ -10,11 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Controller do modulo Seguimento e Notificacao.
- * Seguir / feed / notificar -> chamam o Forum de verdade via ForumFacade.
- * /usuarios/{id}/alertas -> DUMMY.
- */
+//Seguir / feed / notificar -> chamam o Forum de verdade via ForumFacade.
+//usuarios/{id}/alertas -> DUMMY.
 @RestController
 @RequestMapping("/api/notificacoes")
 public class NotificacoesController {

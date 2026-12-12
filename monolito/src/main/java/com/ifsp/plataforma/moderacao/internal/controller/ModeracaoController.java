@@ -6,9 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Controller DUMMY do modulo Moderacao (dados fixos, sem persistencia).
- */
 @RestController
 @RequestMapping("/api/moderacao")
 public class ModeracaoController {

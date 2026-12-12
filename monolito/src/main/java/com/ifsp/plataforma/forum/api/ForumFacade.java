@@ -14,12 +14,9 @@ import java.util.Optional;
  */
 public interface ForumFacade {
 
-    /** Usado por Notificacao para validar/exibir o topico seguido. */
     Optional<TopicoResumoDto> buscarResumoTopico(Long topicoId);
 
-    /** Usado por Notificacao para saber quem deve ser notificado (autor + quem respondeu). */
     List<Long> listarParticipantesDoTopico(Long topicoId);
 
-    /** Usado por Gamificacao para calcular pontos do usuario. */
     ContribuicoesUsuarioDto buscarContribuicoesDoUsuario(Long usuarioId);
 }

@@ -10,11 +10,8 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Controller do modulo Gamificacao.
- * /usuarios/{id}/pontos -> fluxo REAL que consome o Forum via ForumFacade.
- * /ranking e /insignias -> DUMMY (dados fixos).
- */
+//usuarios/{id}/pontos -> fluxo REAL que consome o Forum via ForumFacade.
+//ranking e /insignias -> DUMMY (dados fixos).
 @RestController
 @RequestMapping("/api/gamificacao")
 public class GamificacaoController {

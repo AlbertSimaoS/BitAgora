@@ -3,9 +3,6 @@ package com.ifsp.plataforma.forum.internal.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/**
- * Entity (agregado raiz) do Forum: um topico de discussao.
- */
 @Entity
 @Table(name = "forum_topico")
 public class Topico {

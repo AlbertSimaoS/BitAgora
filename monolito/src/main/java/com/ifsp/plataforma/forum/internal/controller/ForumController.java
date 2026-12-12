@@ -10,9 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Camada de apresentacao (Controller REST) do Bounded Context Forum.
- */
 @RestController
 @RequestMapping("/api/forum")
 public class ForumController {

@@ -18,10 +18,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Camada de servico (regras de negocio) do Forum.
- * Implementa tambem a fachada publica ForumFacade usada pelos outros modulos.
- */
 @Service
 @Transactional
 public class ForumServiceImpl implements ForumFacade {
@@ -36,8 +32,6 @@ public class ForumServiceImpl implements ForumFacade {
         this.respostaRepository = respostaRepository;
         this.votoRepository = votoRepository;
     }
-
-    // ===================== Topicos =====================
 
     public TopicoResponse criarTopico(CriarTopicoRequest req, Long autorId) {
         Topico t = topicoRepository.save(new Topico(req.titulo().trim(), req.conteudo(), autorId, req.categoria()));
@@ -90,8 +84,6 @@ public class ForumServiceImpl implements ForumFacade {
         return toResponse(t);
     }
 
-    // ===================== Respostas =====================
-
     public RespostaResponse responder(Long topicoId, CriarRespostaRequest req, Long autorId) {
         Topico t = getTopico(topicoId);
         if (!t.isAberto()) {
@@ -137,8 +129,6 @@ public class ForumServiceImpl implements ForumFacade {
         return toResponse(respostaRepository.save(r));
     }
 
-    // ===================== ForumFacade (interface publica) =====================
-
     @Override
     @Transactional(readOnly = true)
     public Optional<TopicoResumoDto> buscarResumoTopico(Long topicoId) {
@@ -167,8 +157,6 @@ public class ForumServiceImpl implements ForumFacade {
                 respostaRepository.countByAutorIdAndAceitaTrue(usuarioId),
                 respostaRepository.somarVotosDoAutor(usuarioId));
     }
-
-    // ===================== auxiliares =====================
 
     private Topico getTopico(Long id) {
         return topicoRepository.findById(id)

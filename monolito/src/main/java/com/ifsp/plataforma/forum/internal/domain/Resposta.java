@@ -3,10 +3,6 @@ package com.ifsp.plataforma.forum.internal.domain;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/**
- * Entity: resposta a um topico do Forum.
- * Referencia o topico apenas pelo ID (sem relacionamento JPA cruzando agregados).
- */
 @Entity
 @Table(name = "forum_resposta")
 public class Resposta {

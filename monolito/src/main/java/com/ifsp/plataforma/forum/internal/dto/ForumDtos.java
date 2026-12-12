@@ -5,9 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
-/**
- * DTOs de entrada/saida dos endpoints REST do Forum (contrato HTTP).
- */
 public final class ForumDtos {
 
     private ForumDtos() {

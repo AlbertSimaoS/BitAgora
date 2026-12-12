@@ -4,7 +4,6 @@ import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Extrai o ID da identidade autenticada instalada pelo container ou pelo módulo de autenticação. */
 public final class UsuarioAutenticado {
 
     private UsuarioAutenticado() {
