@@ -1,0 +1,257 @@
+openapi: 3.0.3
+info:
+  title: forum-service API
+  version: "1.0.0"
+  description: |
+    Contrato REST do microsservico Forum (Bounded Context core extraido do monolito).
+    Versionamento por URL: /api/v1/forum. Mudancas incompativeis geram /api/v2.
+servers:
+  - url: http://localhost:8081
+tags:
+  - name: Topicos
+  - name: Respostas
+  - name: Integracao
+    description: Endpoints que expoem a ForumFacade para Notificacao e Gamificacao
+paths:
+  /api/v1/forum/topicos:
+    post:
+      tags: [Topicos]
+      summary: Criar topico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CriarTopicoRequest' }
+      responses:
+        '201': { description: Criado, content: { application/json: { schema: { $ref: '#/components/schemas/TopicoResponse' } } } }
+        '400': { $ref: '#/components/responses/Erro' }
+    get:
+      tags: [Topicos]
+      summary: Listar topicos (mais recentes primeiro)
+      parameters:
+        - { name: categoria, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/TopicoResponse' } }
+  /api/v1/forum/topicos/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Topicos]
+      summary: Buscar topico
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TopicoResponse' } } } }
+        '404': { $ref: '#/components/responses/Erro' }
+    put:
+      tags: [Topicos]
+      summary: Editar topico (somente autor, topico aberto)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CriarTopicoRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TopicoResponse' } } } }
+        '403': { $ref: '#/components/responses/Erro' }
+        '404': { $ref: '#/components/responses/Erro' }
+        '422': { $ref: '#/components/responses/Erro' }
+    delete:
+      tags: [Topicos]
+      summary: Excluir topico (somente autor)
+      parameters:
+        - { name: autorId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Excluido }
+        '403': { $ref: '#/components/responses/Erro' }
+        '404': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/topicos/{id}/fechar:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    patch:
+      tags: [Topicos]
+      summary: Fechar topico (somente autor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AutorRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TopicoResponse' } } } }
+        '403': { $ref: '#/components/responses/Erro' }
+        '422': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/topicos/{id}/respostas:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    post:
+      tags: [Respostas]
+      summary: Responder topico (topico aberto)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [autorId, conteudo]
+              properties:
+                autorId: { type: integer, format: int64 }
+                conteudo: { type: string, maxLength: 5000 }
+      responses:
+        '201': { description: Criado, content: { application/json: { schema: { $ref: '#/components/schemas/RespostaResponse' } } } }
+        '404': { $ref: '#/components/responses/Erro' }
+        '422': { $ref: '#/components/responses/Erro' }
+    get:
+      tags: [Respostas]
+      summary: Listar respostas do topico
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/RespostaResponse' } }
+        '404': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/topicos/{id}/respostas/{respostaId}/aceitar:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { name: respostaId, in: path, required: true, schema: { type: integer, format: int64 } }
+    patch:
+      tags: [Respostas]
+      summary: Aceitar resposta (somente autor do topico; uma por topico)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AutorRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RespostaResponse' } } } }
+        '403': { $ref: '#/components/responses/Erro' }
+        '422': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/respostas/{respostaId}/votos:
+    parameters:
+      - { name: respostaId, in: path, required: true, schema: { type: integer, format: int64 } }
+    post:
+      tags: [Respostas]
+      summary: Votar em resposta (nao pode votar na propria)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuarioId, positivo]
+              properties:
+                usuarioId: { type: integer, format: int64 }
+                positivo: { type: boolean }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RespostaResponse' } } } }
+        '404': { $ref: '#/components/responses/Erro' }
+        '422': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/topicos/{id}/resumo:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Integracao]
+      summary: Resumo do topico (ForumFacade.buscarResumoTopico)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer, format: int64 }
+                  titulo: { type: string }
+                  autorId: { type: integer, format: int64 }
+                  status: { type: string, enum: [ABERTO, FECHADO] }
+                  totalRespostas: { type: integer, format: int64 }
+        '404': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/topicos/{id}/participantes:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Integracao]
+      summary: IDs do autor e de quem respondeu (ForumFacade.listarParticipantesDoTopico)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { type: integer, format: int64 } }
+        '404': { $ref: '#/components/responses/Erro' }
+  /api/v1/forum/usuarios/{id}/contribuicoes:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Integracao]
+      summary: Contribuicoes do usuario (ForumFacade.buscarContribuicoesDoUsuario)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  usuarioId: { type: integer, format: int64 }
+                  topicosCriados: { type: integer, format: int64 }
+                  respostasEnviadas: { type: integer, format: int64 }
+                  respostasAceitas: { type: integer, format: int64 }
+                  votosRecebidos: { type: integer, format: int64 }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+  responses:
+    Erro:
+      description: Erro (400 validacao, 403 sem permissao, 404 nao encontrado, 422 regra de negocio)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status: { type: integer }
+              erro: { type: string }
+              mensagem: { type: string }
+              timestamp: { type: string, format: date-time }
+  schemas:
+    CriarTopicoRequest:
+      type: object
+      required: [titulo, conteudo, autorId]
+      properties:
+        titulo: { type: string, maxLength: 150 }
+        conteudo: { type: string, maxLength: 5000 }
+        autorId: { type: integer, format: int64 }
+        categoria: { type: string, maxLength: 60 }
+    AutorRequest:
+      type: object
+      required: [autorId]
+      properties:
+        autorId: { type: integer, format: int64 }
+    TopicoResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        titulo: { type: string }
+        conteudo: { type: string }
+        autorId: { type: integer, format: int64 }
+        categoria: { type: string }
+        status: { type: string, enum: [ABERTO, FECHADO] }
+        totalRespostas: { type: integer, format: int64 }
+        criadoEm: { type: string, format: date-time }
+        atualizadoEm: { type: string, format: date-time, nullable: true }
+    RespostaResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        topicoId: { type: integer, format: int64 }
+        autorId: { type: integer, format: int64 }
+        conteudo: { type: string }
+        aceita: { type: boolean }
+        votos: { type: integer }
+        criadoEm: { type: string, format: date-time }

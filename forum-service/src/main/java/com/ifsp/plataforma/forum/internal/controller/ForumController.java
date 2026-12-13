@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/forum")
+@RequestMapping("/api/v1/forum")
 public class ForumController {
 
     private final ForumServiceImpl service;

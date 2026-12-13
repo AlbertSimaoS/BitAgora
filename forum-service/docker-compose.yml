@@ -1,0 +1,19 @@
+services:
+  forum-service:
+    build: .
+    image: ifsp/forum-service:1.0.0
+    container_name: forum-service
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: 8081
+      FORUM_DB_URL: jdbc:h2:file:/app/data/forumdb
+      FORUM_DB_USER: forum
+      FORUM_DB_PASSWORD: ${FORUM_DB_PASSWORD:-forum}
+      H2_CONSOLE_REMOTE: "true"
+    volumes:
+      - forum-data:/app/data   # banco exclusivo do Forum persistido em volume
+    restart: unless-stopped
+
+volumes:
+  forum-data:
